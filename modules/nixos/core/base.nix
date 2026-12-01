@@ -27,7 +27,8 @@ in
     # Nix 按缓存的 priority 而非列表顺序选择；显式覆盖服务端声明的优先级。
     substituters =
       lib.optionals (!cfg.machine.overseas) [
-        "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store?priority=10"
+        "https://mirror.sjtu.edu.cn/nix-channels/store?priority=10"
+        "https://mirrors.ustc.edu.cn/nix-channels/store?priority=20"
       ]
       ++ [
         "https://cache.nixos.org?priority=40"
