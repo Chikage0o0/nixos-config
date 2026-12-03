@@ -180,6 +180,9 @@ in
       wantedBy = [ "multi-user.target" ];
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
+      # Paseo 承载终端与 AI agent 会话，switch 时若重启会杀死同一 cgroup 内正在执行部署的进程。
+      # 因此默认跳过 switch 自动重启；升级 Paseo 或调整单元配置后需手动 `systemctl restart paseo-server` 或重启生效。
+      restartIfChanged = lib.mkDefault false;
       unitConfig.RequiresMountsFor = [ home ];
       startLimitIntervalSec = 60;
       startLimitBurst = 5;
@@ -190,6 +193,7 @@ in
         pkgs.openssh
         "${home}/.nix-profile"
         "/etc/profiles/per-user/${cfg.user}"
+        "/run/wrappers"
         "/run/current-system/sw"
         "${home}/.local"
       ];

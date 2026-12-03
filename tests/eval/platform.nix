@@ -93,6 +93,7 @@ let
       service = cfg.systemd.services.paseo-server or { };
       passes =
         cfg.services.paseo-server.enable
+        && (service.restartIfChanged or true) == false
         && (service.serviceConfig.User or "") == host.user.name
         && (service.environment.PASEO_LISTEN or "") == "127.0.0.1:6767";
     in
