@@ -6,7 +6,7 @@
 let
   cfg = config.platform;
 in
-lib.mkIf (!cfg.machine.overseas) {
+lib.mkIf (cfg.mirrors.profile == "cn") {
   home.sessionVariables = {
     PIP_INDEX_URL = "https://pypi.tuna.tsinghua.edu.cn/simple";
     UV_INDEX_URL = "https://pypi.tuna.tsinghua.edu.cn/simple";

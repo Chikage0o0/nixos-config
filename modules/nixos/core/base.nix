@@ -26,7 +26,7 @@ in
     connect-timeout = 5;
     # Nix 按缓存的 priority 而非列表顺序选择；显式覆盖服务端声明的优先级。
     substituters =
-      lib.optionals (!cfg.machine.overseas) [
+      lib.optionals (cfg.mirrors.profile == "cn") [
         "https://mirror.sjtu.edu.cn/nix-channels/store?priority=10"
         "https://mirrors.ustc.edu.cn/nix-channels/store?priority=20"
       ]

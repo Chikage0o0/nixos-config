@@ -8,7 +8,7 @@
 
 仓库以 NixOS 26.05 对应的 stable `nixpkgs` 作为系统基线。Orange Pi Zero 3
 提供按需导入的板级支持模块（内核固定、镜像封装与支持状态见
-[`docs/orangepi-zero3.md`](docs/orangepi-zero3.md)），不影响其他主机。
+[`docs/boards/orangepi-zero3.md`](docs/boards/orangepi-zero3.md)），不影响其他主机。
 
 ## 架构设计
 
@@ -66,14 +66,12 @@ git init
 
 模板内已经包含：
 
-- `flake.nix`：三台示例主机 `wsl-dev`、`server`、`workstation`
+- `flake.nix`：显式声明消费方 `nixpkgs` 并通过 `follows` 注入本库的三台示例主机 `wsl-dev`、`server`、`workstation`
 - `.sops.yaml`：管理员和主机 recipient 的示例规则
-- `deploy.sh`：本机 `nixos-rebuild switch|boot` 包装脚本
-- `scripts/add-host.sh`：添加新主机脚手架
-- `scripts/remote-deploy.sh`：SSH 远程部署
-- `scripts/build-wsl.sh`：构建 NixOS-WSL 导入包
-- `scripts/reinstall.sh`：通过 `nixos-anywhere` 重装远端主机（破坏性，按需使用）
 - `hosts/<hostname>/`：主机差异、硬件配置和 secrets 示例
+- `README.md`：原生 `nixos-rebuild`、`nix build` 与 SOPS 初始化步骤
+
+模板保持纯声明式，不再内置重复运维脚本；详见 [`example/my-host/README.md`](example/my-host/README.md)。
 
 ### 2. 配置 sops 密钥
 
@@ -156,49 +154,22 @@ nix eval .#nixosConfigurations.workstation.config.networking.hostName
 本机部署：
 
 ```bash
-chmod +x deploy.sh
-./deploy.sh workstation
+sudo nixos-rebuild switch --flake .#workstation
 ```
 
 远程部署：
 
 ```bash
-scripts/remote-deploy.sh root@1.2.3.4
-scripts/remote-deploy.sh --dry-run root@server.example.com
+nixos-rebuild boot --flake .#server --target-host root@1.2.3.4
 ```
 
 构建 WSL 导入包：
 
 ```bash
-scripts/build-wsl.sh wsl-dev
+nix build .#nixosConfigurations.wsl-dev.config.system.build.tarballBuilder
 ```
 
-更多脚本参数和高风险重装流程见 [`example/my-host/README.md`](example/my-host/README.md)。
-
-### 5. 添加新主机
-
-```bash
-scripts/add-host.sh laptop x86_64-linux linux
-scripts/add-host.sh wsl-work x86_64-linux wsl
-```
-
-然后按脚本输出完成：
-
-1. 在 `flake.nix` 的 `nixosConfigurations` 中添加新的 `mkHost` 声明。
-2. 在 `.sops.yaml` 中添加新主机 recipient 和 `hosts/<hostname>/secrets.yaml` 规则。
-3. 填写并加密新主机的 `secrets.yaml`。
-4. 非 WSL 主机替换 `hardware-configuration.nix`。
-5. 运行 `nix eval .#nixosConfigurations.<hostname>.config.networking.hostName` 验证。
-
-### 6. 脚本职责速查
-
-| 脚本 | 场景 | 默认行为 | 风险提示 |
-| --- | --- | --- | --- |
-| `deploy.sh [hostname]` | 当前机器本机部署 | 询问 `switch` 或 `boot` | `switch` 会立即切换系统 |
-| `scripts/add-host.sh <hostname> [system] [linux|wsl]` | 添加主机脚手架 | 只创建文件，不改 `flake.nix` / `.sops.yaml` | 生成的 secrets 是占位明文，需加密 |
-| `scripts/remote-deploy.sh [选项] <ssh-target>` | 远程更新已有机器 | 探测远端 hostname 后执行 `nixos-rebuild boot` | 远端 hostname 必须匹配 flake host |
-| `scripts/build-wsl.sh <hostname>` | 生成 NixOS-WSL `nixos.wsl` | 构建并运行 tarball builder | 明文 `age-key.txt` 不要提交 |
-| `scripts/reinstall.sh <flake-host> <target-host> [disk-device]` | 通过 `nixos-anywhere` 重装 | 预检查 flake，可覆盖 disko 目标盘 | 破坏性操作，可能清空目标磁盘 |
+更多步骤与国内镜像选项说明见 [`example/my-host/README.md`](example/my-host/README.md)。
 
 ---
 
@@ -257,6 +228,8 @@ scripts/add-host.sh wsl-work x86_64-linux wsl
 | `platform.machine.gpu.intel.enable`             | bool                     | `false`     | 启用 Intel 视频驱动                   |
 | `platform.machine.gpu.amd.enable`               | bool                     | `false`     | 启用 AMD 厂商驱动策略                 |
 | `platform.machine.gpu.nvidia.enable`            | bool                     | `false`     | 启用 NVIDIA 厂商驱动策略              |
+| `platform.machine.overseas`                     | bool                     | `false`     | 是否为境外网络环境（影响 sysctl 调优） |
+| `platform.mirrors.profile`                      | enum                     | `"upstream"` | 镜像源策略：`"upstream"` 或 `"cn"`   |
 | `platform.machine.powerProfiles.enable`         | bool                     | `false`     | 启用通用电源/性能档位切换            |
 | `platform.machine.brightness.enable`            | bool                     | `false`     | 安装内置屏幕与标准背光设备亮度控制工具 |
 | `platform.desktop.enable`                      | bool                     | `false`     | 启用图形桌面环境                    |
@@ -269,6 +242,7 @@ scripts/add-host.sh wsl-work x86_64-linux wsl
 | `platform.services.cockpit.extraOrigins`        | listOf string            | `[ ]`       | 额外 Cockpit origin                  |
 | `platform.containers.podman.enable`             | bool                     | `false`     | 启用 Podman + Docker CLI 兼容层      |
 | `platform.home.cliTools.enable`                | bool                     | `false`     | 启用现代 CLI 工具                   |
+| `platform.home.direnv.whitelistPrefixes`       | listOf string            | `[ ]`       | 免手动 `direnv allow` 的可信目录前缀 |
 | `platform.home.sshAgent.enable`                 | bool                     | `true`      | 自动启动 ssh-agent                   |
 | `platform.home.sshAgent.sopsSecrets`            | listOf string            | `[ ]`       | 加载到 ssh-agent 的 sops secret      |
 | `platform.development.fullstack.enable`        | bool                     | `false`     | 启用全栈开发工具包                  |
@@ -327,7 +301,7 @@ Matt Pocock 的技能仅做 OMP 调用方式适配：模型通过 `read` 读取 
   [数值越小越优先](https://nix.dev/manual/nix/2.34/command-ref/conf-file.html#conf-substituters)，
   不依赖列表顺序或服务端默认值：SJTU 镜像 `10`、USTC 镜像 `20`、官方源 `40`、Nix Community `50`、
   devenv/Mic92 第三方源 `60`、Numtide `70`（最低优先级）。
-  `platform.machine.overseas = true` 时不启用国内镜像。
+  `platform.mirrors.profile = "cn"` 时启用国内镜像（默认 `"upstream"`）。
   依赖 flake 的 `nixConfig` 不替代消费方顶层的缓存配置；首次部署或独立 Home Manager
   使用时，需要在构建机的 Nix 配置或顶层 flake 中显式信任该缓存，并保留
   `?priority=70`，避免首次构建时提升 Numtide 的优先级。
@@ -420,40 +394,45 @@ public.lib.mkHost {
 
 ```
 nixos-config/
-├── flake.nix              # Flake 入口，导出模块和 overlays
-├── example/               # 私有仓库模板
-│   └── my-host/           # 完整可运行示例（wsl-dev / server / workstation）
-│       ├── deploy.sh      # 本机部署脚本
-│       └── scripts/       # 添加主机、远程部署、重装、WSL 构建脚本
-├── home/                  # 共享 Home 资源（如 starship.toml）
+├── flake.nix              # Flake 入口，导出模块、lib、packages 和 overlays
+├── AGENTS.md              # 公共库边界、目录约定与验证规则
+├── example/               # 纯声明式私有仓库模板
+│   └── my-host/           # 最小可运行示例（wsl-dev / server / workstation）
 ├── lib/
-│   └── platform/          # mkHost、mkSystem、mkHome 实现
+│   ├── default.nix        # 导出 platform、containers 与 boards 辅助函数
+│   └── platform/          # mkHost、mkSystem、mkHome 与 profile/role 解析
 ├── modules/
 │   ├── nixos/
 │   │   ├── default.nix    # 系统模块聚合
-│   │   ├── core/          # 基础系统配置与断言
-│   │   ├── boot/          # 启动引导
+│   │   ├── core/          # 基础系统配置、断言与镜像策略
+│   │   ├── boot/          # GRUB / Extlinux 启动引导
 │   │   ├── users/         # 用户管理
-│   │   ├── networking/    # 网络配置
+│   │   ├── networking/    # 网络配置与服务端 sysctl
 │   │   ├── desktop/       # KDE Plasma 桌面、输入法、字体、GUI 应用
-│   │   ├── hardware/      # NVIDIA/CUDA
-│   │   ├── services/      # SSH、Cockpit
-│   │   ├── containers/    # Podman
+│   │   ├── hardware/      # Workstation 基线、WSL 运行时、Intel/AMD/NVIDIA GPU
+│   │   ├── boards/        # 嵌入式开发板独立模块（如 orangepi-zero3/）
+│   │   ├── services/      # SSH、Cockpit、Paseo
+│   │   ├── containers/    # Podman、Quadlet 与蓝绿归档部署辅助
+│   │   ├── maintenance/   # Nix、devenv、Podman 悬空镜像定时回收
+│   │   ├── i18n/          # 中文本地化
 │   │   └── packages/      # 系统包
 │   ├── home/
 │   │   ├── default.nix    # Home Manager 模块聚合
 │   │   ├── core/          # 基础用户配置
 │   │   ├── git/           # Git + SSH 签名
-│   │   ├── shell/         # Zsh + Starship
-│   │   ├── development/   # CLI 开发包与桌面 fullstack GUI 包门控
+│   │   ├── shell/         # Zsh + direnv + Starship（含内聚 starship.toml）
+│   │   ├── ssh-agent/     # 会话级 ssh-agent
+│   │   ├── development/   # CLI 开发包、国内镜像与桌面 fullstack GUI 包门控
 │   │   ├── omp/           # Oh My Pi AI 助手与标准 agent 配置
 │   │   └── desktop/       # Kitty 与 mpv 桌面用户配置
 │   └── shared/
-│       └── options.nix    # platform 选项定义
-├── profiles/              # 机器形态定义
-├── roles/                 # 功能角色定义
-└── pkgs/                  # 自定义包与更新脚本
-
+│       └── options.nix    # platform 选项单一契约源
+├── profiles/              # 纯 platform.* 机器形态默认值
+├── roles/                 # 纯 platform.* 功能角色开关
+├── pkgs/                  # 自定义包与板级内核/驱动包（pkgs/boards/<board>/）
+├── scripts/               # 仓库维护脚本（update-pkgs.sh）
+├── tests/                 # 按主题拆分的 eval 契约测试（tests/eval/）
+└── docs/                  # 迁移指南、板级文档（docs/boards/）与历史归档
 ```
 
 ---
@@ -462,37 +441,36 @@ nixos-config/
 
 ### nixosModules
 
-| 模块             | 描述                                              |
-| ---------------- | ------------------------------------------------- |
-| `default`        | `platform` 别名，完整 NixOS 模块聚合              |
-| `platform`       | 完整平台模块聚合                                   |
-| `profiles`       | profile 函数集合                                  |
-| `roles`          | role 函数集合                                     |
+| 模块 | 描述 |
+| --- | --- |
+| `default` / `platform` | 完整 NixOS 平台模块聚合 |
+| `profiles` / `roles` | profile / role 名称到模块的映射集合 |
+| `orangepi-zero3` | Orange Pi Zero 3（H618）板级内核、DTB、Wi-Fi/蓝牙驱动 |
+| `orangepi-zero3-image` | Orange Pi Zero 3 SD 启动镜像封装 |
+| `orangepi-zero3-cross-kernel` | x86_64 构建机交叉编译 Zero 3 内核（含 Rust 支持） |
+| `podman-image-gc` | 独立导出的 Podman 悬空镜像回收模块 |
 
 ### homeModules
 
-| 模块      | 描述                       |
-| --------- | -------------------------- |
-| `default` | `platform` 别名            |
-| `platform`| 完整 Home Manager 模块聚合 |
+| 模块 | 描述 |
+| --- | --- |
+| `default` / `platform` | 完整 Home Manager 模块聚合 |
 
 ### lib
 
-| 函数      | 描述                                          |
-| --------- | --------------------------------------------- |
-| `mkHost`  | 从 host 声明创建 NixOS 配置（参数同 mkSystem）|
-| `mkSystem`| mkHost 别名                                   |
-| `mkHome`  | 创建 Home Manager 配置                        |
-| `profileNames` | 可用 profile 名称列表                   |
-| `roleNames`    | 可用 role 名称列表                       |
-| `resolveProfiles` | 按名称解析 profile 模块               |
-| `resolveRoles`    | 按名称解析 role 模块                   |
+| 函数 / 属性 | 描述 |
+| --- | --- |
+| `mkHost` / `mkSystem` | 从 host 声明创建 NixOS 配置（注入 `platformLib = self.lib`） |
+| `mkHome` | 创建独立 Home Manager 配置 |
+| `profileNames` / `roleNames` / `resolveProfiles` / `resolveRoles` | profile/role 索引与解析器 |
+| `containers.{archiveUpdate,blueGreenStart,imageCondition}` | Podman 离线归档蓝绿更新与镜像检查辅助函数 |
+| `boards.orangepiZero3.mkNativeImage` | x86_64 原生工具封装 Orange Pi Zero 3 SD 镜像 |
 
 ### overlays
 
-| Overlay   | 描述                                    |
-| --------- | --------------------------------------- |
-| `default` | 导出 tabby 等自定义包 |
+| Overlay | 描述 |
+| --- | --- |
+| `default` | 导出 `tabby` 等自定义包 |
 
 ---
 
@@ -502,7 +480,7 @@ nixos-config/
 | --- | --- |
 | [`docs/migration-from-root-nix.md`](docs/migration-from-root-nix.md) | 从最小安装、`root` 直管的环境切换到本仓库工作流 |
 | [`docs/migration-from-myConfig.md`](docs/migration-from-myConfig.md) | 从旧 `myConfig` 选项迁移到 `platform.*`（含字段映射表） |
-| [`docs/orangepi-zero3.md`](docs/orangepi-zero3.md) | Orange Pi Zero 3 板级模块、内核固定与支持状态 |
+| [`docs/boards/orangepi-zero3.md`](docs/boards/orangepi-zero3.md) | Orange Pi Zero 3 板级模块、内核固定、交叉编译与支持状态 |
 | [`docs/archive/`](docs/archive/) | 历史实施计划与设计稿存档，不反映当前结构 |
 
 ---

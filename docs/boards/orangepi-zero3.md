@@ -8,6 +8,10 @@
 - `nixosModules.orangepi-zero3-image`：SD 分区、extlinux 文件填充、
   8 KiB 偏移处的 U-Boot/SPL 写入与 `.img.xz` 压缩。
   使用时需同时导入板级模块并选择 extlinux 启动。
+- `nixosModules.orangepi-zero3-cross-kernel`：在 x86_64 构建机上交叉编译 H618 内核（含 Rust 支持），
+  其余软件包保持原生 aarch64 二进制缓存；仅用于 x86_64 构建机。
+- `lib.boards.orangepiZero3.mkNativeImage`：在 x86_64 构建机上用原生工具链（`sfdisk`、`e2fsprogs`、`xz`）
+  替代 QEMU 封装 SD 镜像，消除磁盘镜像组装阶段仿真开销。
 
 ## 主机接入
 
@@ -48,9 +52,7 @@ U-Boot 位于文件系统以外，普通 NixOS generation 更新不会更新或�
 `99bc323758a9448dc1a5274d6aaaca32769fef76` 的 `sunxi-7.3` 栈，仅引入所需显示、
 Wi-Fi、蓝牙和地址管理支持，不引入 p-boot；UWE5622 固定到
 `6a6387247c12bf6f0f5c1ed7da8b782623a74ea0`。保留三单元 GPIO 的 MMC reset 回退。
-公开模块不含 SSH 身份、代理凭据、HA 实例或 Tailscale 网络策略。
-`pkgs/home-assistant-python-deps.nix` 提供固定 HA 自定义集成依赖，
-调用时传入 `pkgs.home-assistant.python3Packages`；其中 mini-racer wheel 仅支持 aarch64。
+公开模块不含 SSH 身份、代理凭据、HA 实例、特定自定义集成依赖或网络策略。
 升级内核或依赖锁后需重新构建并在设备验证 SD、以太网、Wi-Fi、蓝牙和 HDMI。
 
 ## 构建要求

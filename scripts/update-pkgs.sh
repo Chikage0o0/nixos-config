@@ -5,6 +5,7 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 require_command() {
     local command_name="$1"
@@ -34,7 +35,7 @@ gh_latest_tag() {
 # tabby
 # ============================================================
 update_tabby() {
-    local nix_file="$SCRIPT_DIR/tabby/default.nix"
+    local nix_file="$REPO_DIR/pkgs/tabby/default.nix"
     if [ ! -f "$nix_file" ]; then
         echo "[tabby] 跳过: 找不到 $nix_file"
         return 0

@@ -73,7 +73,7 @@ in
       overseas = mkOption {
         type = types.bool;
         default = false;
-        description = "是否为境外机器。启用后 nix 源与各语言包管理器均使用境外源。";
+        description = "是否为境外网络环境（影响服务端网络 sysctl 调优等；镜像源策略由 platform.mirrors.profile 独立控制）。";
       };
 
       class = mkOption {
@@ -142,6 +142,17 @@ in
         type = types.bool;
         default = false;
         description = "是否安装内置屏幕与标准背光设备亮度控制工具。";
+      };
+    };
+
+    mirrors = {
+      profile = mkOption {
+        type = types.enum [
+          "upstream"
+          "cn"
+        ];
+        default = "upstream";
+        description = "Nix 二进制缓存与开发包管理器镜像策略：upstream 使用上游默认源，cn 启用国内镜像加速。";
       };
     };
 
@@ -225,6 +236,14 @@ in
         type = types.bool;
         default = false;
         description = "是否启用现代 CLI 工具。";
+      };
+
+      direnv = {
+        whitelistPrefixes = mkOption {
+          type = types.listOf types.str;
+          default = [ ];
+          description = "视为可信、免手动 `direnv allow` 的目录前缀列表（相对路径自动基于用户家目录展开，绝对路径保持原样）。";
+        };
       };
 
       sshAgent = {

@@ -14,7 +14,7 @@ let
   };
   patchRoot = "${armbianBuild}/patch/kernel/archive/sunxi-7.3";
   # 保留内核自身的 override 接口，供 NixOS 注入 features/kernelPatches 等参数。
-  pinnedKernel = import ../../../pkgs/linux-orangepi-zero3 {
+  pinnedKernel = import ../../../../pkgs/boards/orangepi-zero3/linux {
     inherit (pkgs) fetchurl;
     linux = pkgs.linuxPackages_7_3.kernel;
   };
@@ -75,8 +75,8 @@ let
         PATCH
             recountdiff addr.patch > "$out"
       '';
-  uwe5622 = config.boot.kernelPackages.callPackage ../../../pkgs/uwe5622 { };
-  hciattachOpi = pkgs.callPackage ../../../pkgs/hciattach-opi { };
+  uwe5622 = config.boot.kernelPackages.callPackage ../../../../pkgs/boards/orangepi-zero3/uwe5622 { };
+  hciattachOpi = pkgs.callPackage ../../../../pkgs/boards/orangepi-zero3/hciattach-opi { };
   uwe5622Firmware =
     pkgs.runCommand "orangepi-zero3-uwe5622-firmware"
       {
@@ -150,7 +150,7 @@ in
         {
           # reset-gpio 不支持 Allwinner 的三单元 GPIO 描述；回退到旧 GPIO 路径。
           name = "mmc-pwrseq-simple-reset-gpio-fallback.patch";
-          patch = ../../../pkgs/linux-orangepi-zero3/mmc-pwrseq-simple-reset-gpio-fallback.patch;
+          patch = ../../../../pkgs/boards/orangepi-zero3/linux/mmc-pwrseq-simple-reset-gpio-fallback.patch;
         }
         {
           name = "orangepi-zero3-required-kernel-options";

@@ -9,12 +9,12 @@ let
 in
 {
   config = lib.mkMerge [
-    {
+    (lib.mkIf (cfg.class == "workstation") {
       hardware.enableRedistributableFirmware = lib.mkDefault true;
       hardware.graphics.enable32Bit = lib.mkDefault true;
-    }
+    })
 
-    (lib.mkIf pkgs.stdenv.hostPlatform.isx86_64 {
+    (lib.mkIf (cfg.class == "workstation" && pkgs.stdenv.hostPlatform.isx86_64) {
       hardware.cpu.intel.updateMicrocode = lib.mkDefault true;
       hardware.cpu.amd.updateMicrocode = lib.mkDefault true;
     })

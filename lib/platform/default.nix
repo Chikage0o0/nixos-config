@@ -80,6 +80,7 @@ let
           stateVersion = host.stateVersion or null;
           i18n = host.i18n or null;
           machine = host.machine or null;
+          mirrors = host.mirrors or null;
           desktop = host.desktop or null;
           nix = host.nix or null;
           networking = host.networking or null;
@@ -142,6 +143,7 @@ rec {
       roleModules = resolveRoles host.roles;
       wslModules = lib.optionals (host.machine.wsl.enable or false) [
         inputs.nixos-wsl.nixosModules.default
+        ../../modules/nixos/hardware/wsl.nix
       ];
     in
     inputs.nixpkgs.lib.nixosSystem {
@@ -149,19 +151,14 @@ rec {
       specialArgs = {
         inherit inputs;
         hostname = host.hostname;
+        platformLib = self.lib;
       };
       modules = [
-        { nixpkgs.overlays = [ self.overlays.default ]; }
         {
           nixpkgs.config = {
             allowUnfree = true;
-            # 临时允许这些 Electron 应用继续安装；待 nixos-26.05 中相关包
-            # 升级到安全 Electron 后应移除此例外。
-            permittedInsecurePackages = [ "electron-39.8.10" ];
           };
         }
-        # 前向引用：由平台化重写任务 3/5 创建 nixosModules.platform 后生效
-        # 骨架阶段此引用在 mkHost 被调用时才会实际求值，profileNames/roleNames 不受影响
         self.nixosModules.platform
         inputs.sops-nix.nixosModules.sops
         inputs.home-manager.nixosModules.home-manager

@@ -13,8 +13,6 @@
   };
 
   inputs = {
-    self.submodules = true;
-
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
 
     home-manager = {
@@ -27,8 +25,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # 上游保留配置 Interface，Numtide 提供双架构缓存的源码构建包。
-    omp.url = "github:can1357/oh-my-pi/v18.11.1";
+    # 上游只复用 NixOS/Home Manager 配置 Interface；设 flake = false 避免拖入其独立
+    # nixpkgs/bun2nix/rust-overlay 依赖树。二进制包由 Numtide llm-agents.nix 缓存提供。
+    omp = {
+      url = "github:can1357/oh-my-pi/v18.11.1";
+      flake = false;
+    };
     # 上游没有版本 tag/release，只能跟随 main；不覆写该输入的 nixpkgs，
     # 避免改变已缓存的 derivation。
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -49,6 +51,9 @@
       defaultOverlay = final: prev: {
         tabby = final.callPackage ./pkgs/tabby { };
       };
+      ompModuleSelf = {
+        packages = builtins.mapAttrs (_: pkgs: { default = pkgs.omp; }) inputs.llm-agents.packages;
+      };
       platformLib = import ./lib { inherit inputs self; };
     in
     {
@@ -61,18 +66,20 @@
           { lib, pkgs, ... }:
           {
             imports = [
-              inputs.omp.nixosModules.default
+              (import "${inputs.omp}/nix/nixos-module.nix" { self = ompModuleSelf; })
               ./modules/nixos
             ];
             programs.omp.package =
               lib.mkDefault
                 inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omp;
-            nixpkgs.overlays = [ self.overlays.default ];
           };
         profiles = import ./profiles;
         roles = import ./roles;
-        orangepi-zero3 = ./modules/nixos/hardware/orangepi-zero3.nix;
-        orangepi-zero3-image = ./modules/nixos/image/orangepi-zero3.nix;
+        orangepi-zero3 = ./modules/nixos/boards/orangepi-zero3;
+        orangepi-zero3-image = ./modules/nixos/boards/orangepi-zero3/image.nix;
+        orangepi-zero3-cross-kernel = ./modules/nixos/boards/orangepi-zero3/cross-kernel.nix;
+        podman-image-gc = ./modules/nixos/maintenance/podman-image-gc.nix;
+        wsl = ./modules/nixos/hardware/wsl.nix;
       };
 
       # 导出 Home Manager 模块
@@ -82,7 +89,7 @@
           { lib, pkgs, ... }:
           {
             imports = [
-              inputs.omp.homeManagerModules.default
+              (import "${inputs.omp}/nix/home-manager.nix" { self = ompModuleSelf; })
               ./modules/home
             ];
             programs.omp.package =
@@ -118,7 +125,7 @@
       ] (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
       # 导出 eval 正确性 checks
-      checks = import ./lib/platform/checks.nix { inherit inputs self; };
+      checks = import ./tests { inherit inputs self; };
 
       # 导出 lib 函数
       lib = platformLib;

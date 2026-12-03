@@ -98,13 +98,19 @@ in
     programs.starship = {
       enable = true;
       enableZshIntegration = true;
-      settings = fromTOML (builtins.readFile ../../../home/starship.toml);
+      settings = fromTOML (builtins.readFile ./starship.toml);
     };
 
     programs.direnv = {
       enable = true;
       nix-direnv.enable = true;
       enableZshIntegration = true;
+      config = lib.mkIf (cfg.home.direnv.whitelistPrefixes != [ ]) {
+        whitelist.prefix = map (
+          prefix:
+          if lib.hasPrefix "/" prefix then prefix else "${config.home.homeDirectory}/${prefix}"
+        ) cfg.home.direnv.whitelistPrefixes;
+      };
     };
   };
 }

@@ -1,7 +1,15 @@
 {
   description = "My NixOS Private Configuration";
 
-  inputs.nixos-config-public.url = "git+https://github.com/Chikage0o0/nixos-config?submodules=1";
+  inputs = {
+    # 私有仓库显式锁定主线 nixpkgs，通过 follows 约束公共模块库保持单一基线。
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+
+    nixos-config-public = {
+      url = "github:Chikage0o0/nixos-config";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
   outputs =
     { nixos-config-public, ... }:
