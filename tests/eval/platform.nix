@@ -35,20 +35,24 @@ let
       cfg = (self.lib.mkHost (host // { inherit system; })).config;
       homeCfg = cfg.home-manager.users.${host.user.name};
       substituters = cfg.nix.settings.substituters or [ ];
+      hasTuna = lib.any (url: lib.hasInfix "mirrors.tuna.tsinghua.edu.cn" url) substituters;
       hasSjtu = lib.any (url: lib.hasInfix "mirror.sjtu.edu.cn" url) substituters;
+      hasUstc = lib.any (url: lib.hasInfix "mirrors.ustc.edu.cn" url) substituters;
       hasPipCn = (homeCfg.home.sessionVariables.PIP_INDEX_URL or "") != "";
-      passes = (hasSjtu == expectCn) && (hasPipCn == expectCn);
+      passes = (hasTuna == expectCn) && (hasSjtu == expectCn) && (!hasUstc) && (hasPipCn == expectCn);
     in
     pkgs.runCommand "${name}-mirrors-profile"
       {
         pass = if passes then "1" else "0";
         expect = if expectCn then "cn" else "upstream";
+        tuna = if hasTuna then "1" else "0";
         sjtu = if hasSjtu then "1" else "0";
+        ustc = if hasUstc then "1" else "0";
         pipCn = if hasPipCn then "1" else "0";
       }
       ''
         if [[ "$pass" != 1 ]]; then
-          echo "Unexpected mirrors.profile behavior for ${name}: expect=$expect sjtu=$sjtu pipCn=$pipCn" >&2
+          echo "Unexpected mirrors.profile behavior for ${name}: expect=$expect tuna=$tuna sjtu=$sjtu ustc=$ustc pipCn=$pipCn" >&2
           exit 1
         fi
         touch $out

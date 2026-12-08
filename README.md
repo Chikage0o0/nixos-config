@@ -300,7 +300,7 @@ Matt Pocock 的技能仅做 OMP 调用方式适配：模型通过 `read` 读取 
   公钥为 `niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=`。
   这是对 Numtide 构建产物的额外信任，不替代已有缓存。缓存 URL 显式设置 `priority`，
   [数值越小越优先](https://nix.dev/manual/nix/2.34/command-ref/conf-file.html#conf-substituters)，
-  不依赖列表顺序或服务端默认值：SJTU 镜像 `10`、USTC 镜像 `20`、官方源 `40`、Nix Community `50`、
+  不依赖列表顺序或服务端默认值：TUNA 镜像 `10`、SJTU 镜像 `20`、官方源 `40`、Nix Community `50`、
   devenv/Mic92 第三方源 `60`、Numtide `70`（最低优先级）。
   `platform.mirrors.profile = "cn"` 时启用国内镜像（默认 `"upstream"`）。
   依赖 flake 的 `nixConfig` 不替代消费方顶层的缓存配置；首次部署或独立 Home Manager
