@@ -1,0 +1,3 @@
+interface:
+  display_name: "Git Commit & Merge"
+  short_description: "Commit message conventions and default Squash linear merge"

@@ -263,14 +263,15 @@ nix build .#nixosConfigurations.wsl-dev.config.system.build.tarballBuilder
 
 [标准 `AGENTS.md`](modules/home/omp/agent/AGENTS.md) 定义通用决策边界：可撤销的实现细节按项目惯例推进，外部写入等敏感操作按授权清单确认，交付时区分实测结果与假设。模型选择和项目专用的代理分工不在此文件配置。
 
-标准 skills 位于 `modules/home/omp/agent/skills/`，包含 30 个技能及其参考文档、脚本和许可证。当前集合由以下固定快照组成：
+标准 skills 位于 `modules/home/omp/agent/skills/`，包含 31 个技能及其参考文档、脚本和许可证（含本仓库内置的 `git-commit-merge`）。当前集合由以下固定快照与内置技能组成：
 
 | 来源 | 范围 | 固定版本 |
 |---|---|---|
-| [Matt Pocock](https://github.com/mattpocock/skills) | `engineering`、`productivity` 两组，共 27 个技能 | [`v1.3.1` / `24fe0ef7737efae15c87225755e9f6f5965e4888`](https://github.com/mattpocock/skills/tree/24fe0ef7737efae15c87225755e9f6f5965e4888/skills) |
+| [Matt Pocock](https://github.com/mattpocock/skills) | `engineering`、`productivity` 两组，共 27 个技能 | [`v1.3.2` / `d1478fcb140db0b93c0c8df17bcfd311844749d0`](https://github.com/mattpocock/skills/tree/d1478fcb140db0b93c0c8df17bcfd311844749d0/skills) |
 | [Anthropic](https://github.com/anthropics/skills) | `frontend-design` | [`dbd4588f9e1033efb41dad4bef2f7947c8993d44`](https://github.com/anthropics/skills/tree/dbd4588f9e1033efb41dad4bef2f7947c8993d44/skills/frontend-design) |
 | [Cloudflare](https://github.com/cloudflare/skills) | `web-perf` | [`86505e44f87d801aa1864a3c4109e9a8ae5c409f`](https://github.com/cloudflare/skills/tree/86505e44f87d801aa1864a3c4109e9a8ae5c409f/skills/web-perf) |
 | [Jakub Krehel](https://github.com/jakubkrehel/make-interfaces-feel-better) | `make-interfaces-feel-better` | [`35545ea1512ad59fa463e6b1f95ca9c052981fe6`](https://github.com/jakubkrehel/make-interfaces-feel-better/tree/35545ea1512ad59fa463e6b1f95ca9c052981fe6/skills/make-interfaces-feel-better) |
+| 本仓库内置 | `git-commit-merge` | 随仓库维护 |
 
 Matt Pocock 的技能仅做 OMP 调用方式适配：模型通过 `read` 读取 `skill://<name>`，用户通过 `/skill:<name>` 调用；保留上游的 `disable-model-invocation` 边界。MIT 许可保存在 `skills/MATT-POCOCK-LICENSE.txt`。`v1.3.1` 新增 `implement-spec`、`pr`、`retro`，移除 `resolving-merge-conflicts`，并将领域词汇表约定从 `CONTEXT.md` / `CONTEXT-MAP.md` 改为 `GLOSSARY.md` / `GLOSSARY-MAP.md`；已有词汇表需随使用该集合的项目迁移。
 
