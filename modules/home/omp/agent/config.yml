@@ -1,21 +1,10 @@
 providers:
   webSearchTimeoutSeconds: 60
   openaiWebsockets: "on"
-modelRoles:
-  designer: anthropic/claude-opus-5-5:high
-  smol: openai-codex/gpt-6-luna:high
-  slow: anthropic/claude-opus-5-5:high
-  vision: openai-codex/gpt-6-luna:high
-  tiny: openai-codex/gpt-6-luna:low
-  default: openai-codex/gpt-6.1-sol:high
-  web: openai-codex/gpt-6-luna:high
-  image: openai-codex/gpt-image-1
-  task: openai-codex/gpt-6.1-sol:low
 task:
   agentModelOverrides:
     librarian: "@smol"
     scout: "@smol"
-    designer: "@designer"
     reviewer: "@slow"
     task: "@task"
     sonic: "@smol"
