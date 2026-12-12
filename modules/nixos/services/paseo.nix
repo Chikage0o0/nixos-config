@@ -30,6 +30,15 @@ let
     daemon = {
       # 预先创建文件会跳过上游的新配置默认值；显式关闭 relay，避免落入旧配置的开启语义。
       relay.enabled = false;
+      tools = {
+        enabled = false;
+        groups = {
+          orchestration = false;
+          schedules = false;
+          changeRequests = false;
+          browser = false;
+        };
+      };
       terminalProfiles = [
         {
           id = "pi";
