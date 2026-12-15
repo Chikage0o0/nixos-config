@@ -263,14 +263,11 @@ nix build .#nixosConfigurations.wsl-dev.config.system.build.tarballBuilder
 
 [标准 `AGENTS.md`](modules/home/omp/agent/AGENTS.md) 采用精简英文常驻规则与按需披露技能的双层结构：常驻层定义证据纪律、授权与安全边界（独立功能 worktree 内允许本地提交）、核心编码不变量及强中文交付约束；细粒度编码规范与提交前审查下沉到内置 `coding-standards` 技能按需加载。模型选择和项目专用的代理分工不在此文件配置。
 
-标准 skills 位于 `modules/home/omp/agent/skills/`，包含 32 个技能及其参考文档、脚本和许可证（含本仓库内置的 `git-commit-merge` 与 `coding-standards`）。当前集合由以下固定快照与内置技能组成：
+标准 skills 位于 `modules/home/omp/agent/skills/`，包含 29 个技能及其参考文档、脚本和许可证（含本仓库内置的 `git-commit-merge` 与 `coding-standards`）。当前集合由以下固定快照与内置技能组成：
 
 | 来源 | 范围 | 固定版本 |
 |---|---|---|
 | [Matt Pocock](https://github.com/mattpocock/skills) | `engineering`、`productivity` 两组，共 27 个技能 | [`v1.3.2` / `d1478fcb140db0b93c0c8df17bcfd311844749d0`](https://github.com/mattpocock/skills/tree/d1478fcb140db0b93c0c8df17bcfd311844749d0/skills) |
-| [Anthropic](https://github.com/anthropics/skills) | `frontend-design` | [`dbd4588f9e1033efb41dad4bef2f7947c8993d44`](https://github.com/anthropics/skills/tree/dbd4588f9e1033efb41dad4bef2f7947c8993d44/skills/frontend-design) |
-| [Cloudflare](https://github.com/cloudflare/skills) | `web-perf` | [`86505e44f87d801aa1864a3c4109e9a8ae5c409f`](https://github.com/cloudflare/skills/tree/86505e44f87d801aa1864a3c4109e9a8ae5c409f/skills/web-perf) |
-| [Jakub Krehel](https://github.com/jakubkrehel/make-interfaces-feel-better) | `make-interfaces-feel-better` | [`35545ea1512ad59fa463e6b1f95ca9c052981fe6`](https://github.com/jakubkrehel/make-interfaces-feel-better/tree/35545ea1512ad59fa463e6b1f95ca9c052981fe6/skills/make-interfaces-feel-better) |
 | 本仓库内置 | `git-commit-merge`、`coding-standards` | 随仓库维护 |
 
 Matt Pocock 的技能仅做 OMP 调用方式适配：模型通过 `read` 读取 `skill://<name>`，用户通过 `/skill:<name>` 调用；保留上游的 `disable-model-invocation` 边界。MIT 许可保存在 `skills/MATT-POCOCK-LICENSE.txt`。`v1.3.1` 新增 `implement-spec`、`pr`、`retro`，移除 `resolving-merge-conflicts`，并将领域词汇表约定从 `CONTEXT.md` / `CONTEXT-MAP.md` 改为 `GLOSSARY.md` / `GLOSSARY-MAP.md`；已有词汇表需随使用该集合的项目迁移。
