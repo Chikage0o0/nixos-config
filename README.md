@@ -263,16 +263,16 @@ nix build .#nixosConfigurations.wsl-dev.config.system.build.tarballBuilder
 
 [标准 `AGENTS.md`](modules/home/omp/agent/AGENTS.md) 采用精简英文常驻规则与按需披露技能的双层结构：常驻层定义证据纪律、授权与安全边界（独立功能 worktree 内允许本地提交）、核心编码不变量及强中文交付约束；细粒度编码规范与提交前审查下沉到内置 `coding-standards` 技能按需加载。模型选择和项目专用的代理分工不在此文件配置。
 
-标准 skills 位于 `modules/home/omp/agent/skills/`，包含 29 个技能及其参考文档、脚本和许可证（含本仓库内置的 `git-commit-merge` 与 `coding-standards`）。当前集合由以下固定快照与内置技能组成：
+标准 skills 位于 `modules/home/omp/agent/skills/`，包含 26 个技能及其参考文档、脚本和许可证。当前集合由以下固定快照与内置技能组成：
 
 | 来源 | 范围 | 固定版本 |
 |---|---|---|
-| [Matt Pocock](https://github.com/mattpocock/skills) | `engineering`、`productivity` 两组，共 27 个技能 | [`v1.3.2` / `d1478fcb140db0b93c0c8df17bcfd311844749d0`](https://github.com/mattpocock/skills/tree/d1478fcb140db0b93c0c8df17bcfd311844749d0/skills) |
+| [Matt Pocock](https://github.com/mattpocock/skills) | `engineering`、`productivity` 两组中选用 24 个技能，不含 `research`、`pr`、`wizard` | [`v1.3.2` / `d1478fcb140db0b93c0c8df17bcfd311844749d0`](https://github.com/mattpocock/skills/tree/d1478fcb140db0b93c0c8df17bcfd311844749d0/skills) |
 | 本仓库内置 | `git-commit-merge`、`coding-standards` | 随仓库维护 |
 
-Matt Pocock 的技能仅做 OMP 调用方式适配：模型通过 `read` 读取 `skill://<name>`，用户通过 `/skill:<name>` 调用；保留上游的 `disable-model-invocation` 边界。MIT 许可保存在 `skills/MATT-POCOCK-LICENSE.txt`。`v1.3.1` 新增 `implement-spec`、`pr`、`retro`，移除 `resolving-merge-conflicts`，并将领域词汇表约定从 `CONTEXT.md` / `CONTEXT-MAP.md` 改为 `GLOSSARY.md` / `GLOSSARY-MAP.md`；已有词汇表需随使用该集合的项目迁移。
+Matt Pocock 的技能适配了 OMP 调用方式：模型通过 `read` 读取 `skill://<name>`，用户通过 `/skill:<name>` 调用；保留上游的 `disable-model-invocation` 边界。`wayfinder` 的调研票直接在结论评论中引用一手来源。MIT 许可保存在 `skills/MATT-POCOCK-LICENSE.txt`。领域词汇表自 `v1.3.1` 起从 `CONTEXT.md` / `CONTEXT-MAP.md` 改为 `GLOSSARY.md` / `GLOSSARY-MAP.md`；已有词汇表需随使用该集合的项目迁移。
 
-更新技能集合时应完整替换对应来源的目录，删除新集合不再提供的旧技能，保留其他来源的技能，并重新应用上述 OMP 适配、同步来源版本和许可证。这些文件由仓库管理，`.skill-lock.json` 保持空的 v3 安装器记录，不承担版本追踪；来源版本以上表为准。部署更新后的 Home Manager 配置并重新启动 OMP 后，新集合才会用于正常会话。
+更新技能集合时按上表范围替换对应来源的目录，删除新集合不再提供的旧技能，保留其他来源的技能，并重新应用上述适配、清理对未选用技能的引用、同步来源版本和许可证。这些文件由仓库管理，`.skill-lock.json` 保持空的 v3 安装器记录，不承担版本追踪；来源版本以上表为准。部署更新后的 Home Manager 配置并重新启动 OMP 后，新集合才会用于正常会话。
 
 若本仓库作为 Git 子模块被父 flake 引用，父仓库的普通 Git flake 评估可能仍使用子模块的已提交快照。验证未提交的修改时，使用 `--override-input <公共输入名> path:<本仓库绝对路径> --no-write-lock-file`；正常部署前需先提交子模块改动并更新父仓库的子模块指针。
 
