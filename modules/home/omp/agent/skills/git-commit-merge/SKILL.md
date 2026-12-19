@@ -1,6 +1,6 @@
 ---
 name: git-commit-merge
-description: Git 提交与分支/PR 合入规范。在执行 git commit、生成提交信息、将分支合入目标分支或合并 PR/MR 时使用；约定提交信息格式（emoji + Conventional Commits 中文摘要与列表 body）及默认 Squash 线性合入策略。
+description: 执行 git commit、撰写提交信息、合入分支或 PR/MR、同步上游时使用。按分支用途选择 Squash、Merge Commit 或快进。
 ---
 
 # Git 提交与合入
@@ -18,11 +18,19 @@ description: Git 提交与分支/PR 合入规范。在执行 git commit、生成
 
 ## 合入（Merge / PR / MR）
 
-- **默认 Squash 线性合入**：将分支合入目标分支或合并 PR/MR 时，默认采用 Squash 线性合入，保持目标分支线性历史、不产生 merge commit：
-  - **本地分支合入**：在目标分支执行 `git merge --squash <source-branch>`，核对 `git diff --cached` 后按下方规范形成单条汇总提交（概括整个分支最终净变更，不照搬零散 WIP 记录）。
-  - **远端 PR/MR 合入**：选择 squash merge（如 `gh pr merge --squash`、Forgejo/GitLab 的 squash 合入），并按下方规范整理最终提交标题与正文。
-- 仅在用户明确指定或仓库/上游规范要求时改用 merge commit、rebase 或 fast-forward。
-- 遇到冲突、non-fast-forward、大幅分叉或需要改写已推送历史时停止并说明风险，不擅自 force push。
+先核对源分支 → 目标分支、提交图和合入用途。源分支已是目标分支的祖先时无需合入。Squash 不记录源提交的祖先关系，复用源分支时，已合入的提交可能再次出现在 PR/MR 中。
+
+本地合入与 PR/MR 使用相同的默认策略。只有用户说明或仓库流程明确源分支合入后不再复用，才视为一次性分支；分支名或独立 worktree 不能证明这一点。
+
+| 合入用途 | 本地（在目标分支执行） | PR/MR |
+| --- | --- | --- |
+| 已确认的一次性源分支 | `git merge --squash <source>`，核对 `git diff --cached` 后提交 | 选择 Squash |
+| 长期分支发布（如 `dev` → `main`） | 即使能快进也用 `git merge --no-ff <source>` | 选择 Merge Commit，保留发布节点和两个父提交 |
+| 普通同步（如 `main` → `dev`、同步上游）或用途不明 | 能快进用 `git merge --ff-only <source>`，正常分叉时用 `git merge --no-ff <source>` | 优先快进（FF）；提交图不能快进时选 Merge Commit，保留祖先关系 |
+
+Squash 的标题与正文按下方规范概括整个分支的净变更，不照搬零散 WIP 记录。
+
+正常分叉可以用非快进合并解决，不等于推送被拒。遇到冲突、异常分叉（如上游被重写）、推送被拒（包括 non-fast-forward）或平台策略不允许所选方式时，停止并说明原因、影响和可选方案，等待确认。合入授权不包含改写共享历史、强推或删除分支。
 
 ## 提交信息规范
 
