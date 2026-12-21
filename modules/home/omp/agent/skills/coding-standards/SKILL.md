@@ -1,31 +1,33 @@
 ---
 name: coding-standards
-description: Engineering quality standards and pre-commit diff review. Load before implementing or finalizing public APIs, persistent schemas, multi-file logic, concurrency, error boundaries, or non-trivial uncommitted diffs.
+description: Engineering standards for maintainable software. Use when implementing or reviewing non-trivial changes, shared logic, public APIs, persistent schemas, concurrency, or failure handling.
 ---
 
-On-demand engineering standards and pre-commit quality gate for non-trivial code changes. Repository-documented rules (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, linter configs) always override generic defaults below.
+Follow repository conventions. Prioritize correctness, maintainability, and verifiability.
 
-## 1. Pre-edit invariants
+## Design and implementation
 
-Before writing code:
+- Trace callers, data flow, and existing implementations before editing. Identify business invariants. Fix defects where they originate and reuse or extend the single source of truth.
+- Choose the simplest design that meets current requirements. Avoid speculative abstractions, unused extension points, and duplicate implementations.
+- Give modules clear responsibilities, narrow interfaces, and explicit dependency directions. Separate business rules from external systems, storage, and transport details.
+- Use established names and domain terms. Express intent through structure. Use comments to explain non-obvious constraints, rationale, and tradeoffs.
+- Remove code, configuration, and branches made obsolete by the change. Keep unrelated refactoring separate.
 
-- **Call-chain SSOT audit**: Trace callers, host layers, and shared modules for existing normalization, validation, mapping, routing, clamping, or error-translation logic. Extend or reuse the single source of truth instead of adding a parallel implementation in a leaf adapter.
-- **Lock invariants**: Identify the state, ordering, idempotency, backward-compatibility, and failure-mode invariants that must hold after the change.
+## Contracts and evolution
 
-## 2. Implementation standards
+- Treat public APIs, configuration, protocols, persisted data, and observable behavior as contracts. Check compatibility with existing callers and data.
+- Migrate internal interfaces and their callers together when possible. For independent consumers or coexisting versions, stage the migration and define when to retire the old path.
+- Before adding a dependency, assess existing capabilities, maintenance status, adoption costs, and upgrade risks. Avoid heavyweight dependencies for simple tasks.
 
-Apply to every changed symbol and boundary:
+## Reliability and performance
 
-- **Public API contracts**: Document preconditions, parameters, return values, side effects, and error/exception behavior on every added or modified public function, endpoint, or exported type (using the repo's doc convention).
-- **Comments for constraints**: Express control flow through naming and structure; use comments to record non-obvious constraints, invariants, and tradeoffs.
-- **Boundary validation & error discipline**: Validate untrusted external inputs at boundaries (types, bounds, `null`/`NaN`/empty/encoding edge cases). Propagate or translate errors explicitly, separating local/caller errors (e.g., serialization, bad input) from upstream/IO failures.
-- **Resource & concurrency safety**: Bound concurrency, memory growth, timeouts, and retries (idempotent operations only); release handles, locks, and listeners deterministically on error paths.
-- **Contract & doc sync**: Update related docs, schemas, and caller tests in the same change whenever behavior, CLI flags, configs, or contracts change.
+- Validate external input at trust boundaries and preserve existing security controls. Make errors explicit. Avoid silent failures and fallbacks that mask root causes.
+- Account for timeouts, cancellation, repeated execution, races, and partial failures. Bound resource use and release resources on every exit path.
+- Avoid unnecessary computation, copying, allocation, and repeated I/O. Base optimizations on measurements of representative workloads.
+- Make critical operations and failures traceable and diagnosable without logging sensitive data.
 
-## 3. Verification & pre-commit review
+## Verification and delivery
 
-1. **Mechanical gates first**: Run LSP diagnostics, typecheck, linter, and targeted tests covering modified files and affected callers.
-2. **Fresh-context review on non-trivial diffs**: When uncommitted changes touch ≥3 files, alter public contracts/schemas, or modify core logic, concurrency, or security paths, spawn a `reviewer` subagent (fresh context; configured `@slow` role) against `git diff` (and `git diff --cached` if staged) covering two axes:
-   - **Correctness & Standards**: bugs, missed edge cases, invariant violations, duplicated logic, missing API contract docs, and structural smells.
-   - **Scope & Spec**: missing requirements or unrequested scope creep.
-3. Resolve valid findings before delivery, or report any explicitly deferred item with its risk and rationale.
+- Test observable behavior and key invariants, not implementation details. For bug fixes, prioritize tests that would catch the regression.
+- Verify affected callers, edge cases, and failure paths. Update relevant contracts, documentation, and tests together.
+- Scale review depth to risk and avoid duplicate reviews. Report what remains unverified, residual risks, and any recovery steps needed.
