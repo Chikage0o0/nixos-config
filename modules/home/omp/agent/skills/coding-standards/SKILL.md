@@ -1,33 +1,13 @@
 ---
 name: coding-standards
-description: Engineering standards for maintainable software. Use when implementing or reviewing non-trivial changes, shared logic, public APIs, persistent schemas, concurrency, or failure handling.
+description: Use when implementing or reviewing shared logic, public APIs, persistent data, concurrency or failure handling.
 ---
 
-Follow repository conventions. Prioritize correctness, maintainability, and verifiability.
+Trace the affected path from input to consumers. Find where the business rule belongs and fix it there. Derive downstream values from that single source of truth so callers cannot drift apart.
 
-## Design and implementation
+Use the repository's vocabulary and the simplest design that protects the invariant. A new abstraction earns its cost when it hides real complexity or keeps a risky decision in one place. Keep transport and storage details behind narrow interfaces.
+When choosing or adding a dependency, consult [dependencies.md](dependencies.md) for version, compatibility and approval guidance.
 
-- Trace callers, data flow, and existing implementations before editing. Identify business invariants. Fix defects where they originate and reuse or extend the single source of truth.
-- Choose the simplest design that meets current requirements. Avoid speculative abstractions, unused extension points, and duplicate implementations.
-- Give modules clear responsibilities, narrow interfaces, and explicit dependency directions. Separate business rules from external systems, storage, and transport details.
-- Use established names and domain terms. Express intent through structure. Use comments to explain non-obvious constraints, rationale, and tradeoffs.
-- Remove code, configuration, and branches made obsolete by the change. Keep unrelated refactoring separate.
+Validate untrusted input at the boundary. Preserve security controls and make failures diagnosable without exposing secrets. Where work can overlap or fail partway, decide who owns cleanup and what a retry will observe. Measure representative workloads before optimizing.
 
-## Contracts and evolution
-
-- Treat public APIs, configuration, protocols, persisted data, and observable behavior as contracts. Check compatibility with existing callers and data.
-- Migrate internal interfaces and their callers together when possible. For independent consumers or coexisting versions, stage the migration and define when to retire the old path.
-- Before adding a dependency, assess existing capabilities, maintenance status, adoption costs, and upgrade risks. Avoid heavyweight dependencies for simple tasks.
-
-## Reliability and performance
-
-- Validate external input at trust boundaries and preserve existing security controls. Make errors explicit. Avoid silent failures and fallbacks that mask root causes.
-- Account for timeouts, cancellation, repeated execution, races, and partial failures. Bound resource use and release resources on every exit path.
-- Avoid unnecessary computation, copying, allocation, and repeated I/O. Base optimizations on measurements of representative workloads.
-- Make critical operations and failures traceable and diagnosable without logging sensitive data.
-
-## Verification and delivery
-
-- Test observable behavior and key invariants, not implementation details. For bug fixes, prioritize tests that would catch the regression.
-- Verify affected callers, edge cases, and failure paths. Update relevant contracts, documentation, and tests together.
-- Scale review depth to risk and avoid duplicate reviews. Report what remains unverified, residual risks, and any recovery steps needed.
+Change internal contracts and callers together. When versions coexist, plan for existing data and clients before retiring the old path. Test behavior a consumer can observe, especially where a plausible regression would pass the happy path. Match verification depth to the cost of a missed failure.
